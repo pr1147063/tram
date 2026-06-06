@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexora — Digital Solutions</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- React + ReactDOM + Babel (CDN) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* ========================================
+       CSS VARIABLES & RESET
+    ======================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:       #5B4FE8;
+      --primary-dark:  #3D32C4;
+      --primary-light: #EEF0FF;
+      --accent:        #FF6B6B;
+      --accent-2:      #43D9AD;
+      --accent-3:      #FFB347;
+
+      --dark:    #0D0D1A;
+      --dark-2:  #1A1A2E;
+      --dark-3:  #252540;
+      --text:    #3C3C58;
+      --text-lt: #7A7A9A;
+      --muted:   #AEAECB;
+
+      --white:   #FFFFFF;
+      --bg:      #F8F8FF;
+      --card:    #FFFFFF;
+      --border:  #E8E8F2;
+
+      --font-h: 'Syne', sans-serif;
+      --font-b: 'DM Sans', sans-serif;
+
+      --r-sm:   6px;
+      --r-md:   14px;
+      --r-lg:   24px;
+      --r-xl:   40px;
+      --r-full: 9999px;
+
+      --sh-sm: 0 2px 8px rgba(91,79,232,0.08);
+      --sh-md: 0 4px 20px rgba(91,79,232,0.13);
+      --sh-lg: 0 8px 40px rgba(91,79,232,0.18);
+      --sh-xl: 0 16px 60px rgba(91,79,232,0.22);
+
+      --ease: 0.25s ease;
+    }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: var(--font-b);
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    img { max-width: 100%; display: block; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+    /* ========================================
+       SHARED UTILITIES
+    ======================================== */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 clamp(1rem, 5vw, 2rem);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      padding: .3rem 1rem;
+      border-radius: var(--r-full);
+      margin-bottom: 1rem;
+    }
+    .tag::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .section-title {
+      font-family: var(--font-h);
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      font-weight: 700;
+      color: var(--dark);
+      line-height: 1.18;
+      margin-bottom: .85rem;
+    }
+    .section-sub {
+      font-size: 1.05rem;
+      color: var(--text-lt);
+      line-height: 1.75;
+      max-width: 560px;
+    }
+    .center { text-align: center; }
+    .center .section-sub { margin: 0 auto; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: .75rem 1.75rem;
+      border-radius: var(--r-full);
+      font-size: .95rem;
+      font-weight: 600;
+      transition: all var(--ease);
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(91,79,232,.35);
+    }
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(91,79,232,.45);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+    .btn-outline:hover {
+      background: var(--primary-light);
+      transform: translateY(-2px);
+    }
+    .btn-white {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: var(--sh-md);
+    }
+    .btn-white:hover { transform: translateY(-2px); box-shadow: var(--sh-lg); }
+
+    /* ========================================
+       NAVBAR
+    ======================================== */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 999;
+      padding: 1.1rem 0;
+      transition: all var(--ease);
+    }
+    .navbar.scrolled {
+      background: rgba(255,255,255,.93);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 2px 20px rgba(91,79,232,.09);
+      padding: .7rem 0;
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      font-family: var(--font-h);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--dark);
+    }
+    .nav-logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+    .nav-logo span { color: var(--primary); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.2rem;
+    }
+    .nav-links a {
+      font-size: .92rem;
+      font-weight: 500;
+      color: var(--text);
+      position: relative;
+      padding: .2rem 0;
+      transition: color var(--ease);
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--primary);
+      border-radius: 2px;
+      transition: width var(--ease);
+    }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta { display: flex; align-items: center; gap: 1rem; }
+    .nav-login {
+      font-size: .92rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: color var(--ease);
+    }
+    .nav-login:hover { color: var(--primary); }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--dark);
+      border-radius: 2px;
+      transition: all var(--ease);
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile Menu */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 70px; left: 0; right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      box-shadow: var(--sh-lg);
+      padding: 1.5rem clamp(1rem,5vw,2rem);
+      flex-direction: column;
+      gap: 1rem;
+      z-index: 998;
+      animation: slideDown .22s ease;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text);
+      padding: .6rem 0;
+      border-bottom: 1px solid var(--border);
+      transition: color var(--ease);
+    }
+    .mobile-menu a:last-of-type { border: none; }
+    .mobile-menu a:hover { color: var(--primary); }
+    .mobile-menu .btn { width: 100%; margin-top: .5rem; }
+
+    /* ========================================
+       HERO
+    ======================================== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 7rem 0 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Gradient blobs */
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -120px; right: -180px;
+      width: 650px; height: 650px;
+      background: radial-gradient(circle, rgba(91,79,232,.18) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -100px; left: -150px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(67,217,173,.14) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--r-full);
+      padding: .4rem 1rem;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 1.4rem;
+      box-shadow: var(--sh-sm);
+      animation: fadeInUp .5s ease both;
+    }
+    .hero-badge-dot {
+      width: 8px; height: 8px;
+      background: var(--accent-2);
+      border-radius: 50%;
+      animation: pulse 2s ease infinite;
+    }
+
+    .hero-title {
+      font-family: var(--font-h);
+      font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+      font-weight: 800;
+      color: var(--dark);
+      line-height: 1.1;
+      margin-bottom: 1.3rem;
+      animation: fadeInUp .55s .1s ease both;
+    }
+    .hero-title .highlight {
+      color: var(--primary);
+      position: relative;
+      display: inline-block;
+    }
+    .hero-title .highlight::after {
+      content: '';
+      position: absolute;
+      bottom: 4px; left: 0; right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 3px;
+      opacity: .35;
+    }
+
+    .hero-desc {
+      font-size: 1.1rem;
+      color: var(--text-lt);
+      line-height: 1.75;
+      margin-bottom: 2rem;
+      max-width: 500px;
+      animation: fadeInUp .6s .2s ease both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      animation: fadeInUp .65s .3s ease both;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      animation: fadeInUp .7s .4s ease both;
+    }
+    .stat-num {
+      font-family: var(--font-h);
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--dark);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: .82rem;
+      color: var(--text-lt);
+      margin-top: .25rem;
+    }
+
+    /* Hero visual */
+    .hero-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn .8s .2s ease both;
+    }
+    .hero-card-main {
+      width: 340px;
+      background: #fff;
+      border-radius: var(--r-lg);
+      box-shadow: var(--sh-xl);
+      padding: 2rem;
+      position: relative;
+      z-index: 2;
+      animation: float 6s ease-in-out infinite;
+    }
+    .hero-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .hc-title { font-family: var(--font-h); font-size: 1rem; font-weight: 700; color: var(--dark); }
+    .hc-badge {
+      background: rgba(67,217,173,.15);
+      color: var(--accent-2);
+      font-size: .72rem;
+      font-weight: 700;
+      padding: .25rem .7rem;
+      border-radius: var(--r-full);
+    }
+    .hc-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 80px;
+      margin-bottom: 1.2rem;
+    }
+    .hc-bar {
+      flex: 1;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(180deg, var(--primary), rgba(91,79,232,.3));
+      transition: height var(--ease);
+    }
+    .hc-bar:nth-child(2) { background: linear-gradient(180deg, var(--accent-2), rgba(67,217,173,.3)); }
+    .hc-bar:nth-child(4) { background: linear-gradient(180deg, var(--accent), rgba(255,107,107,.3)); }
+    .hc-stat { display: flex; justify-content: space-between; }
+    .hc-stat-num { font-family: var(--font-h); font-size: 1.5rem; font-weight: 800; color: var(--dark); }
+    .hc-stat-sub { font-size: .78rem; color: var(--text-lt); margin-top: 2px; }
+    .hc-up {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--accent-2);
+      font-size: .8rem;
+      font-weight: 600;
+      background: rgba(67,217,173,.1);
+      padding: .3rem .7rem;
+      border-radius: var(--r-full);
+      margin-top: .4rem;
+    }
+
+    /* Floating mini cards */
+    .hero-float-1 {
+      position: absolute;
+      top: 0; left: -60px;
+      background: #fff;
+      border-radius: var(--r-md);
+      padding: .9rem 1.1rem;
+      box-shadow: var(--sh-md);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 3;
+      animation: float 5s 1s ease-in-out infinite;
+    }
+    .hero-float-2 {
+      position: absolute;
+      bottom: 10px; right: -50px;
+      background: #fff;
+      border-radius: var(--r-md);
+      padding: .9rem 1.1rem;
+      box-shadow: var(--sh-md);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 3;
+      animation: float 4.5s 0.5s ease-in-out infinite;
+    }
+    .float-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .float-icon.green { background: rgba(67,217,173,.15); }
+    .float-icon.orange { background: rgba(255,179,71,.15); }
+    .float-text-main { font-size: .85rem; font-weight: 700; color: var(--dark); }
+    .float-text-sub { font-size: .73rem; color: var(--text-lt); }
+
+    /* BG blobs behind visual */
+    .hero-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(40px);
+      pointer-events: none;
+    }
+    .hero-blob-1 {
+      width: 280px; height: 280px;
+      background: rgba(91,79,232,.15);
+      top: -40px; right: -20px;
+    }
+    .hero-blob-2 {
+      width: 200px; height: 200px;
+      background: rgba(255,107,107,.12);
+      bottom: -20px; left: 20px;
+    }
+
+    /* ========================================
+       ABOUT / LOGOS STRIP
+    ======================================== */
+    .logos-strip {
+      padding: 3rem 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .logos-strip-label {
+      text-align: center;
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.8rem;
+    }
+    .logos-grid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3rem;
+      flex-wrap: wrap;
+    }
+    .logo-item {
+      font-family: var(--font-h);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: -.02em;
+      transition: color var(--ease);
+    }
+    .logo-item:hover { color: var(--primary); }
+
+    /* ========================================
+       ABOUT
+    ======================================== */
+    .about {
+      padding: 6rem 0;
+      position: relative;
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+    .about-visual {
+      position: relative;
+    }
+    .about-img-wrap {
+      position: relative;
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      box-shadow: var(--sh-xl);
+    }
+    .about-img-wrap::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(91,79,232,.3), rgba(67,217,173,.2));
+      z-index: 1;
+      border-radius: var(--r-lg);
+    }
+    .about-img-placeholder {
+      width: 100%;
+      height: 420px;
+      background: linear-gradient(135deg, var(--primary-light) 0%, #dff5ef 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+    }
+
+    /* Floating stat card on about */
+    .about-stat-card {
+      position: absolute;
+      bottom: -24px; right: -24px;
+      background: #fff;
+      border-radius: var(--r-md);
+      padding: 1.2rem 1.6rem;
+      box-shadow: var(--sh-lg);
+      z-index: 3;
+    }
+    .asc-num {
+      font-family: var(--font-h);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .asc-label { font-size: .82rem; color: var(--text-lt); }
+
+    .about-content { }
+    .about-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin: 1.5rem 0 2rem;
+    }
+    .about-list-item {
+      display: flex;
+      align-items: flex-start;
+      gap: .85rem;
+    }
+    .about-check {
+      width: 24px; height: 24px;
+      background: var(--primary-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: .7rem;
+      color: var(--primary);
+      margin-top: .1rem;
+    }
+    .about-list-text { font-size: .95rem; color: var(--text); line-height: 1.6; }
+
+    /* ========================================
+       SERVICES
+    ======================================== */
+    .services {
+      padding: 6rem 0;
+      background: var(--dark-2);
+      position: relative;
+      overflow: hidden;
+    }
+    .services::before {
+      content: '';
+      position: absolute;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(91,79,232,.18) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .services .tag { background: rgba(91,79,232,.18); }
+    .services .section-title { color: #fff; }
+    .services .section-sub { color: rgba(255,255,255,.6); }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+    .service-card {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--r-lg);
+      padding: 2rem;
+      transition: all var(--ease);
+      position: relative;
+      overflow: hidden;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--card-accent, var(--primary));
+      opacity: 0;
+      transition: opacity var(--ease);
+    }
+    .service-card:hover {
+      background: rgba(255,255,255,.09);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,.3);
+      border-color: rgba(255,255,255,.15);
+    }
+    .service-card:hover::before { opacity: 1; }
+
+    .sc-icon {
+      width: 54px; height: 54px;
+      border-radius: var(--r-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.3rem;
+    }
+    .sc-title {
+      font-family: var(--font-h);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: .65rem;
+    }
+    .sc-desc {
+      font-size: .9rem;
+      color: rgba(255,255,255,.55);
+      line-height: 1.7;
+      margin-bottom: 1.2rem;
+    }
+    .sc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--primary);
+      transition: gap var(--ease);
+    }
+    .sc-link:hover { gap: 10px; }
+
+    /* ========================================
+       FEATURES
+    ======================================== */
+    .features {
+      padding: 6rem 0;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+      margin-top: 1rem;
+    }
+
+    .features-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .feature-item {
+      display: flex;
+      gap: 1.2rem;
+      padding: 1.2rem;
+      border-radius: var(--r-md);
+      border: 1px solid transparent;
+      transition: all var(--ease);
+      cursor: pointer;
+    }
+    .feature-item:hover, .feature-item.active {
+      background: var(--primary-light);
+      border-color: rgba(91,79,232,.2);
+    }
+    .fi-icon {
+      width: 48px; height: 48px;
+      border-radius: var(--r-md);
+      background: #fff;
+      box-shadow: var(--sh-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .fi-title {
+      font-family: var(--font-h);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: .35rem;
+    }
+    .fi-desc { font-size: .88rem; color: var(--text-lt); line-height: 1.6; }
+
+    /* Features visual */
+    .features-visual {
+      position: relative;
+    }
+    .features-mockup {
+      background: var(--dark-2);
+      border-radius: var(--r-lg);
+      padding: 1.5rem;
+      box-shadow: var(--sh-xl);
+      position: relative;
+      overflow: hidden;
+    }
+    .fm-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 1.2rem;
+    }
+    .fm-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+    .fm-dot:nth-child(1) { background: #FF5F57; }
+    .fm-dot:nth-child(2) { background: #FFBD2E; }
+    .fm-dot:nth-child(3) { background: #28C840; }
+
+    .fm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .fm-widget {
+      background: rgba(255,255,255,.06);
+      border-radius: var(--r-md);
+      padding: 1rem;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .fm-widget-title { font-size: .72rem; color: rgba(255,255,255,.5); margin-bottom: .6rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+    .fm-num { font-family: var(--font-h); font-size: 1.5rem; font-weight: 800; color: #fff; }
+    .fm-up { font-size: .72rem; color: var(--accent-2); font-weight: 600; margin-top: .2rem; }
+    .fm-line-wrap {
+      margin-top: .7rem;
+      height: 40px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .fm-line-bar {
+      flex: 1;
+      border-radius: 3px;
+      background: rgba(91,79,232,.4);
+    }
+    .fm-line-bar.accent { background: rgba(67,217,173,.4); }
+    .fm-big {
+      grid-column: span 2;
+      display: flex;
+      gap: 1rem;
+    }
+    .fm-big-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: rgba(91,79,232,.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .fm-big-title { font-size: .9rem; font-weight: 700; color: #fff; margin-bottom: .3rem; }
+    .fm-big-desc { font-size: .78rem; color: rgba(255,255,255,.5); line-height: 1.5; }
+
+    /* ========================================
+       TESTIMONIALS
+    ======================================== */
+    .testimonials {
+      padding: 6rem 0;
+      background: var(--primary-light);
+      position: relative;
+      overflow: hidden;
+    }
+    .testimonials::before {
+      content: '"';
+      position: absolute;
+      top: -40px; left: 5%;
+      font-family: var(--font-h);
+      font-size: 20rem;
+      color: rgba(91,79,232,.06);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+    .tcard {
+      background: #fff;
+      border-radius: var(--r-lg);
+      padding: 2rem;
+      box-shadow: var(--sh-sm);
+      transition: all var(--ease);
+      position: relative;
+    }
+    .tcard:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--sh-lg);
+    }
+    .tcard-featured {
+      background: var(--primary);
+      color: #fff;
+    }
+    .tcard-stars {
+      display: flex;
+      gap: 3px;
+      margin-bottom: 1.1rem;
+    }
+    .star { color: var(--accent-3); font-size: .9rem; }
+    .tcard-featured .star { color: rgba(255,255,255,.8); }
+
+    .tcard-quote {
+      font-size: .95rem;
+      line-height: 1.75;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+    }
+    .tcard-featured .tcard-quote { color: rgba(255,255,255,.85); }
+
+    .tcard-author {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+    }
+    .tcard-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .tcard-name {
+      font-family: var(--font-h);
+      font-size: .92rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+    .tcard-featured .tcard-name { color: #fff; }
+    .tcard-role { font-size: .78rem; color: var(--text-lt); margin-top: .15rem; }
+    .tcard-featured .tcard-role { color: rgba(255,255,255,.65); }
+
+    /* ========================================
+       CTA SECTION
+    ======================================== */
+    .cta-section {
+      padding: 6rem 0;
+    }
+    .cta-box {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border-radius: var(--r-xl);
+      padding: 4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 300px; height: 300px;
+      background: rgba(255,255,255,.07);
+      border-radius: 50%;
+    }
+    .cta-box::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; left: -60px;
+      width: 250px; height: 250px;
+      background: rgba(255,255,255,.05);
+      border-radius: 50%;
+    }
+    .cta-tag { background: rgba(255,255,255,.15); color: #fff; }
+    .cta-tag::before { background: #fff; }
+    .cta-title {
+      font-family: var(--font-h);
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 1rem;
+    }
+    .cta-desc {
+      font-size: 1.05rem;
+      color: rgba(255,255,255,.75);
+      max-width: 500px;
+      margin: 0 auto 2rem;
+      line-height: 1.7;
+    }
+    .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .cta-box .btn-white { color: var(--primary); }
+
+    /* ========================================
+       FOOTER
+    ======================================== */
+    .footer {
+      background: var(--dark);
+      padding: 5rem 0 2rem;
+      color: rgba(255,255,255,.7);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3.5rem;
+    }
+    .footer-brand {}
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      font-family: var(--font-h);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 1rem;
+    }
+    .footer-logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    .footer-logo span { color: var(--primary); }
+    .footer-desc {
+      font-size: .88rem;
+      color: rgba(255,255,255,.5);
+      line-height: 1.75;
+      margin-bottom: 1.5rem;
+      max-width: 260px;
+    }
+    .footer-socials {
+      display: flex;
+      gap: .65rem;
+    }
+    .social-btn {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,.07);
+      border-radius: var(--r-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .95rem;
+      transition: all var(--ease);
+      color: rgba(255,255,255,.7);
+    }
+    .social-btn:hover { background: var(--primary); color: #fff; transform: translateY(-2px); }
+
+    .footer-col-title {
+      font-family: var(--font-h);
+      font-size: .85rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: .7rem;
+    }
+    .footer-links a {
+      font-size: .88rem;
+      color: rgba(255,255,255,.5);
+      transition: color var(--ease);
+    }
+    .footer-links a:hover { color: #fff; }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.08);
+      padding-top: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .footer-copy { font-size: .82rem; color: rgba(255,255,255,.4); }
+    .footer-legal {
+      display: flex;
+      gap: 1.5rem;
+    }
+    .footer-legal a {
+      font-size: .82rem;
+      color: rgba(255,255,255,.4);
+      transition: color var(--ease);
+    }
+    .footer-legal a:hover { color: rgba(255,255,255,.7); }
+
+    /* ========================================
+       ANIMATIONS
+    ======================================== */
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: .6; }
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes countUp {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ========================================
+       RESPONSIVE
+    ======================================== */
+    @media (max-width: 1024px) {
+      .hero-grid { gap: 2.5rem; }
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+      .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-desc { margin-left: auto; margin-right: auto; }
+      .hero-actions { justify-content: center; }
+      .hero-stats { justify-content: center; }
+      .hero-visual { display: none; }
+
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .about-stat-card { right: 0; bottom: -16px; }
+
+      .services-grid { grid-template-columns: 1fr; }
+
+      .features-grid { grid-template-columns: 1fr; gap: 3rem; }
+
+      .testimonials-grid { grid-template-columns: 1fr; }
+
+      .cta-box { padding: 2.5rem 1.5rem; }
+
+      .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-stats { flex-direction: column; gap: 1.2rem; }
+      .hero-actions { flex-direction: column; }
+      .hero-actions .btn { width: 100%; }
+      .cta-btns { flex-direction: column; align-items: center; }
+      .logos-grid { gap: 1.5rem; }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    /* ============================================================
+       DATA
+    ============================================================ */
+    const NAV_LINKS = ["Home","About","Services","Features","Testimonials","Contact"];
+
+    const SERVICES = [
+      { icon:"🎨", color:"rgba(91,79,232,.15)", accent:"#5B4FE8",
+        title:"UI/UX Design", desc:"Stunning interfaces crafted with user psychology and design systems that delight and convert." },
+      { icon:"⚡", color:"rgba(67,217,173,.15)", accent:"#43D9AD",
+        title:"Web Development", desc:"Blazing-fast, scalable web applications built with modern tech stacks and best practices." },
+      { icon:"📱", color:"rgba(255,107,107,.15)", accent:"#FF6B6B",
+        title:"Mobile Apps", desc:"Native and cross-platform apps that run seamlessly across iOS and Android devices." },
+      { icon:"☁️", color:"rgba(255,179,71,.15)", accent:"#FFB347",
+        title:"Cloud Solutions", desc:"Secure, reliable cloud infrastructure that scales with your business needs effortlessly." },
+      { icon:"🔒", color:"rgba(91,79,232,.15)", accent:"#5B4FE8",
+        title:"Cybersecurity", desc:"Enterprise-grade security solutions to protect your data and digital assets 24/7." },
+      { icon:"📊", color:"rgba(67,217,173,.15)", accent:"#43D9AD",
+        title:"Analytics & AI", desc:"Turn raw data into actionable insights with our advanced analytics and AI solutions." },
+    ];
+
+    const FEATURES = [
+      { icon:"🚀", title:"Lightning Performance", desc:"Sub-second load times and optimized core web vitals for maximum user retention." },
+      { icon:"🎯", title:"Smart Targeting", desc:"AI-powered personalization that delivers the right content to the right user." },
+      { icon:"🔄", title:"Seamless Integrations", desc:"Connect with 200+ tools and platforms your team already loves." },
+      { icon:"📈", title:"Real-time Analytics", desc:"Live dashboards and reports that help you make faster, smarter decisions." },
+    ];
+
+    const TESTIMONIALS = [
+      { name:"Sarah Mitchell", role:"CEO, TechForward", avatar:"👩‍💼", bg:"#EEF0FF",
+        quote:"Nexora completely transformed how we think about digital. Their team delivered a product that surpassed every expectation — on time and on budget.", stars:5, featured:false },
+      { name:"James Okafor", role:"CTO, Velo Systems", avatar:"👨‍💻", bg:"#DFF5EF",
+        quote:"The engineering quality is exceptional. Clean code, solid architecture, and a team that truly understands modern web performance. We saw a 3× improvement in load time.", stars:5, featured:true },
+      { name:"Priya Sharma", role:"Product Lead, Luminary", avatar:"👩‍🔬", bg:"#FFF0E8",
+        quote:"Working with Nexora felt like having a senior product team embedded in ours. Their UX insights alone were worth the engagement. Highly recommended.", stars:5, featured:false },
+    ];
+
+    const STATS = [
+      { num:"500+", label:"Projects Delivered" },
+      { num:"98%", label:"Client Satisfaction" },
+      { num:"12+", label:"Years Experience" },
+    ];
+
+    const COMPANIES = ["Stripe","Figma","Notion","Vercel","Linear","Loom"];
+
+    /* ============================================================
+       NAVBAR COMPONENT
+    ============================================================ */
+    function Navbar() {
+      const [scrolled, setScrolled] = useState(false);
+      const [open, setOpen] = useState(false);
+
+      useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 40);
+        window.addEventListener("scroll", onScroll);
+        return () => window.removeEventListener("scroll", onScroll);
+      }, []);
+
+      const scrollTo = (id) => {
+        setOpen(false);
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      };
+
+      return (
+        <>
+          <nav className={`navbar ${scrolled ? "scrolled" : ""}`}>
+            <div className="container">
+              <div className="nav-inner">
+                {/* Logo */}
+                <a href="#" className="nav-logo" onClick={e => { e.preventDefault(); window.scrollTo({top:0,behavior:"smooth"}); }}>
+                  <div className="nav-logo-icon">⚡</div>
+                  Nexo<span>ra</span>
+                </a>
+
+                {/* Desktop Links */}
+                <ul className="nav-links">
+                  {NAV_LINKS.map(link => (
+                    <li key={link}>
+                      <a href={`#${link.toLowerCase()}`}
+                         onClick={e => { e.preventDefault(); scrollTo(link.toLowerCase()); }}>
+                        {link}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Desktop CTA */}
+                <div className="nav-cta">
+                  <a href="#" className="nav-login">Log in</a>
+                  <button className="btn btn-primary" onClick={() => scrollTo("contact")}>
+                    Get Started →
+                  </button>
+                </div>
+
+                {/* Hamburger */}
+                <button className={`hamburger ${open ? "open" : ""}`}
+                        onClick={() => setOpen(!open)}
+                        aria-label="Toggle menu">
+                  <span /><span /><span />
+                </button>
+              </div>
+            </div>
+          </nav>
+
+          {/* Mobile Menu */}
+          <div className={`mobile-menu ${open ? "open" : ""}`}>
+            {NAV_LINKS.map(link => (
+              <a key={link} href={`#${link.toLowerCase()}`}
+                 onClick={e => { e.preventDefault(); scrollTo(link.toLowerCase()); }}>
+                {link}
+              </a>
+            ))}
+            <button className="btn btn-primary" onClick={() => scrollTo("contact")}>
+              Get Started →
+            </button>
+          </div>
+        </>
+      );
+    }
+
+    /* ============================================================
+       HERO COMPONENT
+    ============================================================ */
+    function Hero() {
+      return (
+        <section className="hero" id="home">
+          <div className="container">
+            <div className="hero-grid">
+
+              {/* Left: Text */}
+              <div className="hero-content">
+                <div className="hero-badge">
+                  <span className="hero-badge-dot"></span>
+                  🎉 Trusted by 500+ companies worldwide
+                </div>
+
+                <h1 className="hero-title">
+                  We Build Digital<br />
+                  <span className="highlight">Experiences</span><br />
+                  That Matter
+                </h1>
+
+                <p className="hero-desc">
+                  From concept to launch, Nexora crafts high-performance digital solutions
+                  that drive growth, delight users, and put your brand ahead of the curve.
+                </p>
+
+                <div className="hero-actions">
+                  <button className="btn btn-primary" onClick={() => document.getElementById('services')?.scrollIntoView({behavior:'smooth'})}>
+                    Explore Services →
+                  </button>
+                  <button className="btn btn-outline" onClick={() => document.getElementById('about')?.scrollIntoView({behavior:'smooth'})}>
+                    ▷ Watch Demo
+                  </button>
+                </div>
+
+                <div className="hero-stats">
+                  {STATS.map(s => (
+                    <div key={s.label}>
+                      <div className="stat-num">{s.num}</div>
+                      <div className="stat-label">{s.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right: Visual Card */}
+              <div className="hero-visual">
+                <div className="hero-blob hero-blob-1"></div>
+                <div className="hero-blob hero-blob-2"></div>
+
+                {/* Floating mini card 1 */}
+                <div className="hero-float-1">
+                  <div className="float-icon green">📈</div>
+                  <div>
+                    <div className="float-text-main">Revenue Up</div>
+                    <div className="float-text-sub">+47% this quarter</div>
+                  </div>
+                </div>
+
+                {/* Main dashboard card */}
+                <div className="hero-card-main">
+                  <div className="hero-card-top">
+                    <span className="hc-title">Analytics Overview</span>
+                    <span className="hc-badge">● Live</span>
+                  </div>
+                  <div className="hc-chart">
+                    <div className="hc-bar" style={{height:"45%"}}></div>
+                    <div className="hc-bar" style={{height:"70%"}}></div>
+                    <div className="hc-bar" style={{height:"55%"}}></div>
+                    <div className="hc-bar" style={{height:"90%"}}></div>
+                    <div className="hc-bar" style={{height:"65%"}}></div>
+                    <div className="hc-bar" style={{height:"80%"}}></div>
+                    <div className="hc-bar" style={{height:"95%"}}></div>
+                  </div>
+                  <div className="hc-stat">
+                    <div>
+                      <div className="hc-stat-num">$84.2k</div>
+                      <div className="hc-stat-sub">Total Revenue</div>
+                    </div>
+                    <div className="hc-up">↑ 23.5%</div>
+                  </div>
+                </div>
+
+                {/* Floating mini card 2 */}
+                <div className="hero-float-2">
+                  <div className="float-icon orange">⭐</div>
+                  <div>
+                    <div className="float-text-main">4.9 / 5.0</div>
+                    <div className="float-text-sub">Client Rating</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ============================================================
+       LOGOS STRIP COMPONENT
+    ============================================================ */
+    function LogosStrip() {
+      return (
+        <div className="logos-strip">
+          <div className="container">
+            <div className="logos-strip-label">Trusted by leading companies</div>
+            <div className="logos-grid">
+              {COMPANIES.map(c => (
+                <div key={c} className="logo-item">{c}</div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ============================================================
+       ABOUT COMPONENT
+    ============================================================ */
+    function About() {
+      return (
+        <section className="about reveal" id="about">
+          <div className="container">
+            <div className="about-grid">
+
+              {/* Left: Visual */}
+              <div className="about-visual">
+                <div className="about-img-wrap">
+                  <div className="about-img-placeholder">🏙️</div>
+                </div>
+                <div className="about-stat-card">
+                  <div className="asc-num">12+</div>
+                  <div className="asc-label">Years of Excellence</div>
+                </div>
+              </div>
+
+              {/* Right: Content */}
+              <div className="about-content">
+                <span className="tag">About Us</span>
+                <h2 className="section-title">
+                  We Are a Creative Digital Agency
+                </h2>
+                <p className="section-sub">
+                  Founded in 2012, Nexora has been at the forefront of digital innovation —
+                  helping startups and enterprises alike build products that users love
+                  and businesses rely on.
+                </p>
+
+                <ul className="about-list">
+                  {[
+                    "Expert team of designers, developers and strategists",
+                    "Agile methodology with transparent communication",
+                    "End-to-end product development — from idea to launch",
+                    "Post-launch support and continuous improvement",
+                  ].map(item => (
+                    <li key={item} className="about-list-item">
+                      <div className="about-check">✓</div>
+                      <span className="about-list-text">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <button className="btn btn-primary"
+                        onClick={() => document.getElementById('contact')?.scrollIntoView({behavior:'smooth'})}>
+                  Work With Us →
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ============================================================
+       SERVICES COMPONENT
+    ============================================================ */
+    function Services() {
+      return (
+        <section className="services reveal" id="services">
+          <div className="container">
+            <div className="center">
+              <span className="tag">Our Services</span>
+              <h2 className="section-title">Everything You Need to<br />Scale Digitally</h2>
+              <p className="section-sub">
+                We offer a comprehensive suite of digital services designed to help your
+                business grow faster and smarter.
+              </p>
+            </div>
+
+            <div className="services-grid">
+              {SERVICES.map((s, i) => (
+                <div key={i} className="service-card"
+                     style={{"--card-accent": s.accent}}>
+                  <div className="sc-icon" style={{background: s.color}}>
+                    {s.icon}
+                  </div>
+                  <div className="sc-title">{s.title}</div>
+                  <div className="sc-desc">{s.desc}</div>
+                  <a href="#" className="sc-link" style={{color: s.accent}}
+                     onClick={e => e.preventDefault()}>
+                    Learn more →
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ============================================================
+       FEATURES COMPONENT
+    ============================================================ */
+    function Features() {
+      const [active, setActive] = useState(0);
+
+      return (
+        <section className="features reveal" id="features">
+          <div className="container">
+            <div className="features-grid">
+
+              {/* Left: Text */}
+              <div>
+                <span className="tag">Why Choose Us</span>
+                <h2 className="section-title">Built for Speed,<br />Scale & Success</h2>
+                <p className="section-sub">
+                  Our platform is engineered with performance and growth in mind —
+                  giving your team the tools to move fast without breaking things.
+                </p>
+
+                <div className="features-list">
+                  {FEATURES.map((f, i) => (
+                    <div key={i}
+                         className={`feature-item ${active === i ? "active" : ""}`}
+                         onClick={() => setActive(i)}>
+                      <div className="fi-icon">{f.icon}</div>
+                      <div>
+                        <div className="fi-title">{f.title}</div>
+                        <div className="fi-desc">{f.desc}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right: Mockup */}
+              <div className="features-visual">
+                <div className="features-mockup">
+                  {/* Window dots */}
+                  <div className="fm-bar">
+                    <span className="fm-dot"></span>
+                    <span className="fm-dot"></span>
+                    <span className="fm-dot"></span>
+                  </div>
+
+                  <div className="fm-grid">
+                    {/* Widget 1 */}
+                    <div className="fm-widget">
+                      <div className="fm-widget-title">Monthly Users</div>
+                      <div className="fm-num">84.2K</div>
+                      <div className="fm-up">↑ +23.5%</div>
+                      <div className="fm-line-wrap">
+                        {[30,50,40,70,55,80,95,65,85,100].map((h,i) => (
+                          <div key={i} className={`fm-line-bar ${i%2===1?"accent":""}`}
+                               style={{height:`${h}%`}}></div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Widget 2 */}
+                    <div className="fm-widget">
+                      <div className="fm-widget-title">Conversion</div>
+                      <div className="fm-num">6.8%</div>
+                      <div className="fm-up">↑ +1.2%</div>
+                      <div className="fm-line-wrap">
+                        {[60,80,50,90,70,85,65,95,75,100].map((h,i) => (
+                          <div key={i} className={`fm-line-bar ${i%3===0?"accent":""}`}
+                               style={{height:`${h}%`}}></div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Active feature widget */}
+                    <div className="fm-widget fm-big">
+                      <div className="fm-big-icon">{FEATURES[active].icon}</div>
+                      <div>
+                        <div className="fm-big-title">{FEATURES[active].title}</div>
+                        <div className="fm-big-desc">{FEATURES[active].desc}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ============================================================
+       TESTIMONIALS COMPONENT
+    ============================================================ */
+    function Testimonials() {
+      return (
+        <section className="testimonials reveal" id="testimonials">
+          <div className="container">
+            <div className="center">
+              <span className="tag">Testimonials</span>
+              <h2 className="section-title">Loved by Teams<br />Around the World</h2>
+              <p className="section-sub">
+                Don't just take our word for it — here's what our clients say about
+                working with Nexora.
+              </p>
+            </div>
+
+            <div className="testimonials-grid">
+              {TESTIMONIALS.map((t, i) => (
+                <div key={i} className={`tcard ${t.featured ? "tcard-featured" : ""}`}>
+                  <div className="tcard-stars">
+                    {Array.from({length:t.stars}).map((_,j) => (
+                      <span key={j} className="star">★</span>
+                    ))}
+                  </div>
+                  <p className="tcard-quote">"{t.quote}"</p>
+                  <div className="tcard-author">
+                    <div className="tcard-avatar"
+                         style={{background: t.featured ? "rgba(255,255,255,.15)" : t.bg}}>
+                      {t.avatar}
+                    </div>
+                    <div>
+                      <div className="tcard-name">{t.name}</div>
+                      <div className="tcard-role">{t.role}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ============================================================
+       CTA SECTION
+    ============================================================ */
+    function CTASection() {
+      return (
+        <section className="cta-section reveal" id="contact">
+          <div className="container">
+            <div className="cta-box">
+              <span className="tag cta-tag">Get Started Today</span>
+              <h2 className="cta-title">
+                Ready to Build Something<br />Extraordinary?
+              </h2>
+              <p className="cta-desc">
+                Join 500+ companies who trust Nexora to deliver world-class digital
+                experiences. Let's bring your vision to life.
+              </p>
+              <div className="cta-btns">
+                <button className="btn btn-white">Start Your Project →</button>
+                <button className="btn btn-outline"
+                        style={{borderColor:"rgba(255,255,255,.5)", color:"#fff"}}>
+                  Schedule a Call
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ============================================================
+       FOOTER COMPONENT
+    ============================================================ */
+    function Footer() {
+      return (
+        <footer className="footer" id="footer">
+          <div className="container">
+            <div className="footer-grid">
+
+              {/* Brand column */}
+              <div className="footer-brand">
+                <div className="footer-logo">
+                  <div className="footer-logo-icon">⚡</div>
+                  Nexo<span>ra</span>
+                </div>
+                <p className="footer-desc">
+                  Building digital experiences that transform businesses and delight users worldwide.
+                </p>
+                <div className="footer-socials">
+                  {["𝕏","in","f","▶","ig"].map((s,i) => (
+                    <a key={i} href="#" className="social-btn"
+                       onClick={e => e.preventDefault()}>{s}</a>
+                  ))}
+                </div>
+              </div>
+
+              {/* Links columns */}
+              {[
+                { title:"Company", links:["About Us","Careers","Press","Blog","Contact"] },
+                { title:"Services", links:["UI/UX Design","Web Dev","Mobile Apps","Cloud","Analytics"] },
+                { title:"Legal", links:["Privacy Policy","Terms of Service","Cookie Policy","Security"] },
+              ].map(col => (
+                <div key={col.title}>
+                  <div className="footer-col-title">{col.title}</div>
+                  <ul className="footer-links">
+                    {col.links.map(link => (
+                      <li key={link}>
+                        <a href="#" onClick={e => e.preventDefault()}>{link}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            <div className="footer-bottom">
+              <div className="footer-copy">
+                © 2025 Nexora. All rights reserved. Made with ❤️
+              </div>
+              <div className="footer-legal">
+                <a href="#" onClick={e => e.preventDefault()}>Privacy</a>
+                <a href="#" onClick={e => e.preventDefault()}>Terms</a>
+                <a href="#" onClick={e => e.preventDefault()}>Cookies</a>
+              </div>
+            </div>
+          </div>
+        </footer>
+      );
+    }
+
+    /* ============================================================
+       SCROLL REVEAL HOOK
+    ============================================================ */
+    function useScrollReveal() {
+      useEffect(() => {
+        const els = document.querySelectorAll(".reveal");
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach(e => {
+              if (e.isIntersecting) {
+                e.target.classList.add("visible");
+                observer.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.12 }
+        );
+        els.forEach(el => observer.observe(el));
+        return () => observer.disconnect();
+      }, []);
+    }
+
+    /* ============================================================
+       APP ROOT
+    ============================================================ */
+    function App() {
+      useScrollReveal();
+
+      return (
+        <>
+          <Navbar />
+          <main>
+            <Hero />
+            <LogosStrip />
+            <About />
+            <Services />
+            <Features />
+            <Testimonials />
+            <CTASection />
+          </main>
+          <Footer />
+        </>
+      );
+    }
+
+    /* Mount */
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
